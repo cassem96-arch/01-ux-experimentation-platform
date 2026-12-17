@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variant A prototype — synthetic UX study</title>
+<style>
+:root {
+  --ink: #111827;
+  --muted: #4b5563;
+  --brand: #1d4e89;
+  --brand-ink: #ffffff;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --line: #d1d5db;
+  --focus: #1d4e89;
+  --error: #991b1b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  padding: 10px 14px;
+  border-radius: 8px;
+  z-index: 2;
+}
+.skip:focus { top: 12px; }
+main { max-width: 40rem; margin: 0 auto; padding: 24px 16px 48px; }
+.badge {
+  display: inline-block;
+  background: #fef3c7;
+  color: #78350f;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+h1 { font-size: 1.75rem; line-height: 1.25; margin: 12px 0 8px; }
+h2 { font-size: 1.25rem; margin: 0 0 8px; }
+.lede { color: var(--muted); margin-top: 0; }
+.card {
+  background: var(--card);
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.progress {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  margin: 12px 0 4px;
+  overflow: hidden;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  width: 33%;
+  background: var(--brand);
+}
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 700; margin-bottom: 8px; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 8px 0;
+  cursor: pointer;
+  background: #fff;
+}
+.choice:has(input:checked) {
+  border-color: var(--brand);
+  background: #eff6ff;
+}
+.choice input { width: 20px; height: 20px; }
+label.field { display: block; font-weight: 700; margin: 16px 0 6px; }
+input[type="text"], input[type="time"], select {
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 2px solid var(--brand);
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+button.secondary { background: #fff; color: var(--brand); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.error { color: var(--error); font-weight: 700; min-height: 1.5em; }
+.why { color: var(--ink); }
+.why li { margin: 6px 0; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#task">Skip to task</a>
+<main>
+<p class="badge">Synthetic prototype — methods demo, not a product</p>
+<h1 id="title" tabindex="-1">Check one thing, in plain language</h1>
+<p class="lede" id="progress-text">Step <span id="stepnum">1</span> of 3. About a minute. You can go back, and you can skip.</p>
+<div class="progress" id="bar" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Step 1 of 3"><span></span></div>
+
+<div class="card" id="task">
+<form id="flow">
+<section data-step="1">
+<h2 id="s1" tabindex="-1">What do you want to do first?</h2>
+<fieldset>
+<legend>Choose one goal</legend>
+<label class="choice"><input type="radio" name="goal" value="See my results"> See my results</label>
+<label class="choice"><input type="radio" name="goal" value="Set a reminder"> Set a reminder</label>
+<label class="choice"><input type="radio" name="goal" value="Talk to a person"> Talk to a person</label>
+</fieldset>
+<p class="error" id="err1" role="alert"></p>
+</section>
+
+<section data-step="2" hidden>
+<h2 id="s2" tabindex="-1">One detail, then you are done</h2>
+<p id="detail-intro"></p>
+<label class="field" for="name">Your first name <span style="font-weight:400;color:#4b5563">(optional)</span></label>
+<input id="name" name="name" type="text" autocomplete="given-name">
+<div id="when-wrap">
+<label class="field" for="range">Which results?</label>
+<select id="range" name="range">
+<option value="">Choose one</option>
+<option>Today</option>
+<option>This month</option>
+</select>
+</div>
+<div id="time-wrap" hidden>
+<label class="field" for="when">What time should we remind you?</label>
+<input id="when" name="when" type="time">
+</div>
+<div id="channel-wrap" hidden>
+<label class="field" for="channel">How should a person reach you?</label>
+<select id="channel" name="channel">
+<option value="">Choose one</option>
+<option>Phone call</option>
+<option>Message</option>
+</select>
+</div>
+<p class="error" id="err2" role="alert"></p>
+</section>
+
+<section data-step="3" hidden>
+<h2 id="s3" tabindex="-1">Here is what you asked for</h2>
+<ul id="summary"></ul>
+<p id="done" role="status" tabindex="-1"></p>
+</section>
+
+<div class="actions">
+<button type="button" class="secondary" id="back" disabled>Back</button>
+<button type="button" class="secondary" id="skip">Skip for now</button>
+<button type="submit" id="next">Continue</button>
+</div>
+</form>
+</div>
+
+<section class="card why" aria-labelledby="why">
+<h2 id="why">What this screen is testing</h2>
+<ul>
+<li>One decision on each step, with the next question revealed only after a choice.</li>
+<li>Targets at least 44 by 44 pixels, visible keyboard focus, and labels in plain language.</li>
+<li>A skip path and a back path, so a person is never stuck.</li>
+<li>Focus moves to the step heading. Errors are announced.</li>
+</ul>
+<p>Nothing is saved or sent. The experiment’s numbers live in the analysis, not in this page.</p>
+</section>
+</main>
+<script>
+(function () {
+  var step = 1;
+  var skipped = { goal: false, detail: false };
+  var stepnum = document.getElementById("stepnum");
+  var bar = document.getElementById("bar");
+  var fill = bar.querySelector("span");
+  var back = document.getElementById("back");
+  var skip = document.getElementById("skip");
+  var next = document.getElementById("next");
+  var form = document.getElementById("flow");
+
+  function goal() {
+    if (skipped.goal) return "";
+    var picked = form.querySelector('input[name="goal"]:checked');
+    return picked ? picked.value : "";
+  }
+
+  function showDetail() {
+    var value = goal();
+    var intro = document.getElementById("detail-intro");
+    document.getElementById("when-wrap").hidden = value !== "See my results";
+    document.getElementById("time-wrap").hidden = value !== "Set a reminder";
+    document.getElementById("channel-wrap").hidden = value !== "Talk to a person";
+    if (value === "See my results") intro.textContent = "Choose which results to open. Your name is optional.";
+    else if (value === "Set a reminder") intro.textContent = "Pick a time. Your name is optional.";
+    else if (value === "Talk to a person") intro.textContent = "Choose a way to be reached. Your name is optional.";
+    else intro.textContent = "You skipped the goal. You can add a name, or skip this step too.";
+  }
+
+  function render(moveFocus) {
+    document.querySelectorAll("[data-step]").forEach(function (el) {
+      el.hidden = Number(el.getAttribute("data-step")) !== step;
+    });
+    stepnum.textContent = String(step);
+    bar.setAttribute("aria-valuenow", String(step));
+    bar.setAttribute("aria-valuetext", "Step " + step + " of 3");
+    fill.style.width = (step / 3 * 100) + "%";
+    back.disabled = step === 1;
+    skip.hidden = step === 3;
+    next.textContent = step === 3 ? "Finish" : "Continue";
+    if (step === 2) showDetail();
+    if (step === 3) writeSummary();
+    document.getElementById("err1").textContent = "";
+    document.getElementById("err2").textContent = "";
+    var heading = document.getElementById("s" + step);
+    if (moveFocus !== false && heading) heading.focus();
+  }
+
+  function addItem(list, text) {
+    var item = document.createElement("li");
+    item.textContent = text;
+    list.appendChild(item);
+  }
+
+  function writeSummary() {
+    var list = document.getElementById("summary");
+    list.replaceChildren();
+    addItem(list, "Goal: " + (skipped.goal || !goal() ? "Skipped" : goal()));
+    var name = document.getElementById("name").value.trim();
+    addItem(list, "Name: " + (name || "Not given"));
+    if (skipped.detail) addItem(list, "Detail: Skipped");
+    else if (goal() === "See my results") addItem(list, "Results: " + (document.getElementById("range").value || "Not chosen"));
+    else if (goal() === "Set a reminder") addItem(list, "Reminder time: " + (document.getElementById("when").value || "Not chosen"));
+    else if (goal() === "Talk to a person") addItem(list, "Contact: " + (document.getElementById("channel").value || "Not chosen"));
+    document.getElementById("done").textContent = "";
+  }
+
+  function validate() {
+    if (step === 1 && !goal()) {
+      document.getElementById("err1").textContent = "Choose one goal to continue, or skip this step.";
+      return false;
+    }
+    if (step === 2 && !skipped.detail) {
+      if (goal() === "See my results" && !document.getElementById("range").value) {
+        document.getElementById("err2").textContent = "Choose which results, or skip this step.";
+        return false;
+      }
+      if (goal() === "Set a reminder" && !document.getElementById("when").value) {
+        document.getElementById("err2").textContent = "Choose a time, or skip this step.";
+        return false;
+      }
+      if (goal() === "Talk to a person" && !document.getElementById("channel").value) {
+        document.getElementById("err2").textContent = "Choose a way to be reached, or skip this step.";
+        return false;
+      }
+    }
+    return true;
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (step === 3) {
+      var done = document.getElementById("done");
+      done.textContent = "Done. This is a prototype, so nothing was saved or sent.";
+      done.focus();
+      return;
+    }
+    if (!validate()) return;
+    step += 1;
+    render(true);
+  });
+
+  skip.addEventListener("click", function () {
+    if (step === 1) {
+      skipped.goal = true;
+      form.querySelectorAll('input[name="goal"]').forEach(function (el) { el.checked = false; });
+    }
+    if (step === 2) skipped.detail = true;
+    step += 1;
+    render(true);
+  });
+
+  back.addEventListener("click", function () {
+    if (step === 1) return;
+    step -= 1;
+    if (step === 1) skipped.goal = false;
+    if (step <= 2) skipped.detail = false;
+    render(true);
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>
